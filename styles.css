@@ -318,6 +318,11 @@ footer {
   flex-direction: column;
 }
 
+#upcoming-panel {
+  max-height: 420px;
+  min-height: 340px;
+}
+
 .dashboard-panel::before {
   content: "";
   position: absolute;
@@ -361,6 +366,11 @@ footer {
 
   .dashboard-panel {
     max-height: 320px;
+  }
+
+  #upcoming-panel {
+    max-height: 480px;
+    min-height: 380px;
   }
 
   .card-grid {
