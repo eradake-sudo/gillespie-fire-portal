@@ -5,6 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Training Sign-In • Gillespie Fire</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    #signature-pad {
+      border: 1px solid #333;
+      border-radius: 8px;
+      background: #111;
+      width: 100%;
+      height: 180px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .sig-controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .sig-controls button {
+      padding: 0.5rem 0.8rem;
+      font-size: 0.85rem;
+    }
+  </style>
 </head>
 <body>
   <header>
@@ -32,15 +52,72 @@
       <label>Training Topic
         <input type="text" id="signin-topic" placeholder="e.g. Hose drills, SCBA, etc." required>
       </label>
-      <button type="submit" class="btn primary">Sign In</button>
+      <label>Signature
+        <canvas id="signature-pad"></canvas>
+        <div class="sig-controls">
+          <button type="button" id="clear-sig" class="btn secondary">Clear</button>
+        </div>
+      </label>
+      <button type="submit" class="btn primary">Save Sign-In</button>
     </form>
-    <div class="signin-list" id="signin-list"></div>
+    <div id="signin-status" style="margin-top:1rem;"></div>
   </main>
 
   <footer>
     <p>Gillespie Fire Department • Firefighter Portal</p>
   </footer>
 
-  <script src="app.js"></script>
+  <script>
+    const canvas = document.getElementById("signature-pad");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener("mousedown", (e) => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener("mousemove", (e) => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    canvas.addEventListener("mouseup", () => drawing = false);
+    canvas.addEventListener("mouseleave", () => drawing = false);
+
+    canvas.addEventListener("touchstart", (e) => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener("touchmove", (e) => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    canvas.addEventListener("touchend", () => drawing = false);
+
+    document.getElementById("clear-sig").addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+
+    document.getElementById("signin-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("signin-name").value.trim();
+      const date = document.getElementById("signin-date").value;
+      const topic = document.getElementById("signin-topic").value.trim();
+      const signature = canvas.toDataURL("image/png");
+
+      if (!name || !date || !topic) return;
+
+      const status = document.getElementById("signin-status");
+      status.innerHTML = "<div class='empty'>Saving…</div>";
+
+      // Placeholder — will be wired to Apps Script URL once deployed
+      status.innerHTML = "<div class='empty'>Sign-in page ready. Deploy the Apps Script and send the URL to connect it.</div>";
+    });
+  </script>
 </body>
 </html>
