@@ -28,6 +28,7 @@
       background: #1a1a1a;
       color: #aaa;
       cursor: not-allowed;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -51,7 +52,7 @@
           <input type="text" id="signin-name" placeholder="Full name" required>
         </label>
         <label>Date
-          <input type="date" id="signin-date" readonly required>
+          <input type="text" id="signin-date" readonly>
         </label>
       </div>
       <label>Signature
@@ -75,6 +76,7 @@
     const canvas = document.getElementById("signature-pad");
     const ctx = canvas.getContext("2d");
     let drawing = false;
+    let todayISO = "";
 
     function resizeCanvas() {
       const rect = canvas.getBoundingClientRect();
@@ -107,16 +109,18 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
 
-    // Set today's date and lock it
-    document.getElementById("signin-date").value = new Date().toISOString().split("T")[0];
+    // Lock today's date as plain text
+    const now = new Date();
+    todayISO = now.toISOString().split("T")[0];
+    const displayDate = now.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    document.getElementById("signin-date").value = displayDate;
 
     document.getElementById("signin-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = document.getElementById("signin-name").value.trim();
-      const date = document.getElementById("signin-date").value;
       const signature = canvas.toDataURL("image/png");
 
-      if (!name || !date) return;
+      if (!name) return;
 
       const status = document.getElementById("signin-status");
       status.innerHTML = "<div class='empty'>Saving…</div>";
@@ -126,7 +130,7 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, date, topic: "", signature })
+          body: JSON.stringify({ name, date: todayISO, topic: "", signature })
         });
         status.innerHTML = "<div class='empty'>Saved. Check the Gillespie Fire Training Sign-Ins folder in Drive.</div>";
         document.getElementById("signin-name").value = "";
