@@ -68,6 +68,8 @@
   </footer>
 
   <script>
+    const SIGNIN_URL = "https://script.google.com/macros/s/AKfycby6i3znex-cZSGsI2RHnSmA3xpsqpK5_5yTg5DFq1v3qjcbWGUPzx5_v4Arxu0ShN73/exec";
+
     const canvas = document.getElementById("signature-pad");
     const ctx = canvas.getContext("2d");
     let drawing = false;
@@ -103,6 +105,9 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
 
+    // Set today's date
+    document.getElementById("signin-date").value = new Date().toISOString().split("T")[0];
+
     document.getElementById("signin-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = document.getElementById("signin-name").value.trim();
@@ -115,8 +120,21 @@
       const status = document.getElementById("signin-status");
       status.innerHTML = "<div class='empty'>Saving…</div>";
 
-      // Placeholder — will be wired to Apps Script URL once deployed
-      status.innerHTML = "<div class='empty'>Sign-in page ready. Deploy the Apps Script and send the URL to connect it.</div>";
+      try {
+        await fetch(SIGNIN_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, date, topic, signature })
+        });
+        status.innerHTML = "<div class='empty'>Saved. Check the Gillespie Fire Training Sign-Ins folder in Drive.</div>";
+        document.getElementById("signin-name").value = "";
+        document.getElementById("signin-topic").value = "";
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      } catch (err) {
+        status.innerHTML = "<div class='empty'>Could not save. Try again.</div>";
+        console.error(err);
+      }
     });
   </script>
 </body>
