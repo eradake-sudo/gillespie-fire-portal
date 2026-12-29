@@ -1,8 +1,8 @@
 // Events and training links — add your real ones here
 const sampleTrainingLinks = [];
 
-// Google Calendar public iCal feed
-const CALENDAR_ICAL = "https://calendar.google.com/calendar/ical/gillespiefiredept%40gmail.com/public/basic.ics";
+// Google Apps Script web app URL for calendar events
+const CALENDAR_URL = "https://script.google.com/macros/s/AKfycbw8k0-ioUW_wAfe5nNRic0FbXWvgl0k_4bUmaAwbkG9ZqsmVZS-TlRP4djnbW2wga2v/exec";
 
 // Google Apps Script web app URL for bulletin board
 const BULLETIN_URL = "https://script.google.com/macros/s/AKfycbzJcg5CIkdhnlx8FDOrVjOGfRUHquloLHgbd33kYR6ixLjmqzOCNdMmKgRGaOh4yjVqDQ/exec";
@@ -38,68 +38,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadCalendarEvents() {
   try {
-    const res = await fetch(CALENDAR_ICAL);
-    const text = await res.text();
-    calendarEvents = parseICal(text);
+    const res = await fetch(CALENDAR_URL);
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      const now = new Date();
+      calendarEvents = data
+        .map(ev => ({
+          title: ev.title,
+          date: new Date(ev.start),
+          location: ev.location || ""
+        }))
+        .filter(ev => ev.date && ev.date >= now)
+        .sort((a, b) => a.date - b.date);
+    } else {
+      calendarEvents = [];
+    }
   } catch (err) {
     console.error("Failed to load calendar", err);
     calendarEvents = [];
   }
   renderFeaturedEvents();
   renderEvents();
-}
-
-function parseICal(icsText) {
-  const events = [];
-  const lines = icsText.split(/\r?\n/);
-  let current = null;
-  for (let line of lines) {
-    if (line.startsWith("BEGIN:VEVENT")) {
-      current = {};
-    } else if (line.startsWith("END:VEVENT")) {
-      if (current && current.summary && current.dtstart) {
-        events.push(current);
-      }
-      current = null;
-    } else if (current) {
-      if (line.startsWith("SUMMARY:")) {
-        current.summary = line.substring(8).trim();
-      } else if (line.startsWith("DTSTART")) {
-        const match = line.match(/DTSTART[^:]*:(.+)/);
-        if (match) current.dtstart = match[1].trim();
-      } else if (line.startsWith("LOCATION:")) {
-        current.location = line.substring(9).trim();
-      }
-    }
-  }
-  // Filter to upcoming and sort
-  const now = new Date();
-  return events
-    .map(ev => {
-      const start = parseICalDate(ev.dtstart);
-      return { title: ev.summary, date: start, location: ev.location || "", raw: ev.dtstart };
-    })
-    .filter(ev => ev.date && ev.date >= now)
-    .sort((a, b) => a.date - b.date);
-}
-
-function parseICalDate(str) {
-  if (!str) return null;
-  // Handle YYYYMMDD or YYYYMMDDTHHMMSS
-  const cleaned = str.replace(/Z$/, "");
-  if (cleaned.length === 8) {
-    return new Date(cleaned.slice(0,4), cleaned.slice(4,6)-1, cleaned.slice(6,8));
-  }
-  if (cleaned.length >= 15) {
-    return new Date(
-      cleaned.slice(0,4),
-      cleaned.slice(4,6)-1,
-      cleaned.slice(6,8),
-      cleaned.slice(9,11) || 0,
-      cleaned.slice(11,13) || 0
-    );
-  }
-  return null;
 }
 
 function renderFeaturedEvents() {
