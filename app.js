@@ -18,6 +18,9 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTrainingLinks();
   renderSignins();
 
+  // Auto-refresh bulletin every 2 minutes
+  setInterval(loadBulletin, 120000);
+
   const today = new Date().toISOString().split("T")[0];
   const dateInput = document.getElementById("signin-date");
   if (dateInput) dateInput.value = today;
