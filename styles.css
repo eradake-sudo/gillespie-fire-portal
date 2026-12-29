@@ -305,6 +305,9 @@ footer {
   padding: 1rem 1.1rem;
   position: relative;
   min-height: 140px;
+  max-height: 280px;
+  display: flex;
+  flex-direction: column;
 }
 
 .dashboard-panel::before {
@@ -321,6 +324,15 @@ footer {
 .dashboard-panel h2 {
   margin-top: 0;
   margin-bottom: 0.6rem;
+  flex-shrink: 0;
+}
+
+#featured-events,
+#latest-bulletin {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  padding-right: 0.25rem;
 }
 
 /* Latest notice inside dashboard — no extra red bar */
@@ -337,6 +349,10 @@ footer {
 @media (max-width: 768px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
+  }
+
+  .dashboard-panel {
+    max-height: 320px;
   }
 
   .card-grid {
