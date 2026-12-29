@@ -24,6 +24,11 @@
       padding: 0.5rem 0.8rem;
       font-size: 0.85rem;
     }
+    #signin-date {
+      background: #1a1a1a;
+      color: #aaa;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -46,7 +51,7 @@
           <input type="text" id="signin-name" placeholder="Full name" required>
         </label>
         <label>Date
-          <input type="date" id="signin-date" required>
+          <input type="date" id="signin-date" readonly required>
         </label>
       </div>
       <label>Signature
@@ -102,7 +107,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     });
 
-    // Set today's date
+    // Set today's date and lock it
     document.getElementById("signin-date").value = new Date().toISOString().split("T")[0];
 
     document.getElementById("signin-form").addEventListener("submit", async (e) => {
