@@ -144,7 +144,7 @@ h2 {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 0.9rem 1.1rem;
+  padding: 0.9rem 1.1rem 0.9rem 1.3rem;
   position: relative;
 }
 
@@ -321,6 +321,17 @@ footer {
 .dashboard-panel h2 {
   margin-top: 0;
   margin-bottom: 0.6rem;
+}
+
+/* Latest notice inside dashboard — no extra red bar */
+#latest-bulletin .post-item {
+  background: transparent;
+  border: none;
+  padding: 0;
+  position: static;
+}
+#latest-bulletin .post-item::before {
+  display: none;
 }
 
 @media (max-width: 768px) {
