@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bulletin Board • Gillespie Fire</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <img src="logo.png" alt="Gillespie Fire Dept" class="logo">
+      <div>
+        <h1>Gillespie Fire</h1>
+        <div class="subtitle">Bulletin Board</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p style="margin-bottom:1rem;"><a href="index.html" class="btn secondary" style="text-decoration:none;display:inline-block;">← Back to Portal</a></p>
+    <h2>Bulletin Board</h2>
+    <div class="bulletin-posts" id="bulletin-posts"></div>
+    <form id="bulletin-form" class="post-form">
+      <input type="text" id="post-author" placeholder="Your name" required>
+      <textarea id="post-text" placeholder="Post an announcement..." rows="3" required></textarea>
+      <button type="submit" class="btn primary">Post</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>Gillespie Fire Department • Firefighter Portal</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
