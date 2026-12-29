@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Training Sign-In • Gillespie Fire</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <img src="logo.png" alt="Gillespie Fire Dept" class="logo">
+      <div>
+        <h1>Gillespie Fire</h1>
+        <div class="subtitle">Training Sign-In</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p style="margin-bottom:1rem;"><a href="index.html" class="btn secondary" style="text-decoration:none;display:inline-block;">← Back to Portal</a></p>
+    <h2>In-Person Training Sign-In</h2>
+    <form id="signin-form" class="signin-form">
+      <div class="form-row">
+        <label>Name
+          <input type="text" id="signin-name" placeholder="Full name" required>
+        </label>
+        <label>Date
+          <input type="date" id="signin-date" required>
+        </label>
+      </div>
+      <label>Training Topic
+        <input type="text" id="signin-topic" placeholder="e.g. Hose drills, SCBA, etc." required>
+      </label>
+      <button type="submit" class="btn primary">Sign In</button>
+    </form>
+    <div class="signin-list" id="signin-list"></div>
+  </main>
+
+  <footer>
+    <p>Gillespie Fire Department • Firefighter Portal</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
