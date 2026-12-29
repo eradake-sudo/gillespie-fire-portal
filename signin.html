@@ -49,9 +49,6 @@
           <input type="date" id="signin-date" required>
         </label>
       </div>
-      <label>Training Topic
-        <input type="text" id="signin-topic" placeholder="e.g. Hose drills, SCBA, etc." required>
-      </label>
       <label>Signature
         <canvas id="signature-pad"></canvas>
         <div class="sig-controls">
@@ -112,10 +109,9 @@
       e.preventDefault();
       const name = document.getElementById("signin-name").value.trim();
       const date = document.getElementById("signin-date").value;
-      const topic = document.getElementById("signin-topic").value.trim();
       const signature = canvas.toDataURL("image/png");
 
-      if (!name || !date || !topic) return;
+      if (!name || !date) return;
 
       const status = document.getElementById("signin-status");
       status.innerHTML = "<div class='empty'>Saving…</div>";
@@ -125,11 +121,10 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, date, topic, signature })
+          body: JSON.stringify({ name, date, topic: "", signature })
         });
         status.innerHTML = "<div class='empty'>Saved. Check the Gillespie Fire Training Sign-Ins folder in Drive.</div>";
         document.getElementById("signin-name").value = "";
-        document.getElementById("signin-topic").value = "";
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       } catch (err) {
         status.innerHTML = "<div class='empty'>Could not save. Try again.</div>";
