@@ -1,31 +1,49 @@
 // Events and training links — add your real ones here
 const sampleEvents = [];
-
 const sampleTrainingLinks = [];
 
-// Local storage keys
-const BULLETIN_KEY = "gfd_bulletin";
+// Google Apps Script web app URL for bulletin board
+const BULLETIN_URL = "https://script.google.com/macros/s/AKfycbzJcg5CIkdhnlx8FDOrVjOGfRUHquloLHgbd33kYR6ixLjmqzOCNdMmKgRGaOh4yjVqDQ/exec";
+
+// Local storage keys (sign-in still local for now)
 const SIGNIN_KEY = "gfd_signin";
+
+let bulletinPosts = [];
 
 // Init
 document.addEventListener("DOMContentLoaded", () => {
   renderFeaturedEvents();
-  renderLatestBulletin();
+  loadBulletin();
   renderEvents();
   renderTrainingLinks();
-  renderBulletin();
   renderSignins();
 
-  // Set today's date as default for sign-in
   const today = new Date().toISOString().split("T")[0];
-  document.getElementById("signin-date").value = today;
+  const dateInput = document.getElementById("signin-date");
+  if (dateInput) dateInput.value = today;
 
-  document.getElementById("bulletin-form").addEventListener("submit", addBulletinPost);
-  document.getElementById("signin-form").addEventListener("submit", addSignin);
+  const bulletinForm = document.getElementById("bulletin-form");
+  if (bulletinForm) bulletinForm.addEventListener("submit", addBulletinPost);
+
+  const signinForm = document.getElementById("signin-form");
+  if (signinForm) signinForm.addEventListener("submit", addSignin);
 });
+
+async function loadBulletin() {
+  try {
+    const res = await fetch(BULLETIN_URL);
+    bulletinPosts = await res.json();
+  } catch (err) {
+    console.error("Failed to load bulletin", err);
+    bulletinPosts = [];
+  }
+  renderLatestBulletin();
+  renderBulletin();
+}
 
 function renderFeaturedEvents() {
   const container = document.getElementById("featured-events");
+  if (!container) return;
   const upcoming = sampleEvents.slice(0, 3);
   if (!upcoming.length) {
     container.innerHTML = '<div class="empty">No upcoming events.</div>';
@@ -40,16 +58,16 @@ function renderFeaturedEvents() {
 }
 
 function renderLatestBulletin() {
-  const posts = getBulletin();
   const container = document.getElementById("latest-bulletin");
-  if (!posts.length) {
+  if (!container) return;
+  if (!bulletinPosts.length) {
     container.innerHTML = '<div class="empty">No announcements yet.</div>';
     return;
   }
-  const latest = posts[posts.length - 1];
+  const latest = bulletinPosts[bulletinPosts.length - 1];
   container.innerHTML = `
     <div class="post-item" style="border:none; padding:0; background:transparent;">
-      <div>${escapeHtml(latest.text)}</div>
+      <div>${escapeHtml(latest.message)}</div>
       <div class="post-meta">${escapeHtml(latest.author)} • ${formatDateTime(latest.timestamp)}</div>
     </div>
   `;
@@ -57,6 +75,7 @@ function renderLatestBulletin() {
 
 function renderEvents() {
   const container = document.getElementById("events-list");
+  if (!container) return;
   if (!sampleEvents.length) {
     container.innerHTML = '<div class="empty">No upcoming events.</div>';
     return;
@@ -71,6 +90,7 @@ function renderEvents() {
 
 function renderTrainingLinks() {
   const container = document.getElementById("training-links");
+  if (!container) return;
   if (!sampleTrainingLinks.length) {
     container.innerHTML = '<div class="empty">No training links added yet.</div>';
     return;
@@ -83,23 +103,24 @@ function renderTrainingLinks() {
 }
 
 function renderBulletin() {
-  const posts = getBulletin();
   const container = document.getElementById("bulletin-posts");
-  if (!posts.length) {
+  if (!container) return;
+  if (!bulletinPosts.length) {
     container.innerHTML = '<div class="empty">No announcements yet.</div>';
     return;
   }
-  container.innerHTML = posts.slice().reverse().map(p => `
+  container.innerHTML = bulletinPosts.slice().reverse().map(p => `
     <div class="post-item">
-      <div>${escapeHtml(p.text)}</div>
+      <div>${escapeHtml(p.message)}</div>
       <div class="post-meta">${escapeHtml(p.author)} • ${formatDateTime(p.timestamp)}</div>
     </div>
   `).join("");
 }
 
 function renderSignins() {
-  const signins = getSignins();
   const container = document.getElementById("signin-list");
+  if (!container) return;
+  const signins = getSignins();
   if (!signins.length) {
     container.innerHTML = '<div class="empty">No sign-ins recorded yet.</div>';
     return;
@@ -112,19 +133,26 @@ function renderSignins() {
   `).join("");
 }
 
-function addBulletinPost(e) {
+async function addBulletinPost(e) {
   e.preventDefault();
   const author = document.getElementById("post-author").value.trim();
   const text = document.getElementById("post-text").value.trim();
   if (!author || !text) return;
 
-  const posts = getBulletin();
-  posts.push({ author, text, timestamp: Date.now() });
-  localStorage.setItem(BULLETIN_KEY, JSON.stringify(posts));
-
-  document.getElementById("post-text").value = "";
-  renderLatestBulletin();
-  renderBulletin();
+  try {
+    await fetch(BULLETIN_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ author, message: text })
+    });
+    document.getElementById("post-text").value = "";
+    // Reload after a short delay so the sheet has time to update
+    setTimeout(loadBulletin, 800);
+  } catch (err) {
+    console.error("Failed to post", err);
+    alert("Could not post. Try again.");
+  }
 }
 
 function addSignin(e) {
@@ -143,14 +171,6 @@ function addSignin(e) {
   renderSignins();
 }
 
-function getBulletin() {
-  try {
-    return JSON.parse(localStorage.getItem(BULLETIN_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
-
 function getSignins() {
   try {
     return JSON.parse(localStorage.getItem(SIGNIN_KEY)) || [];
@@ -166,11 +186,14 @@ function formatDate(iso) {
 }
 
 function formatDateTime(ts) {
+  if (!ts) return "";
   const d = new Date(ts);
+  if (isNaN(d)) return "";
   return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 function escapeHtml(str) {
+  if (!str) return "";
   const div = document.createElement("div");
   div.textContent = str;
   return div.innerHTML;
