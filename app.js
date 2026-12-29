@@ -1,9 +1,6 @@
 // Events and training links — add your real ones here
 const sampleTrainingLinks = [];
 
-// Google Apps Script web app URL for calendar events
-const CALENDAR_URL = "https://script.google.com/macros/s/AKfycbw8k0-ioUW_wAfe5nNRic0FbXWvgl0k_4bUmaAwbkG9ZqsmVZS-TlRP4djnbW2wga2v/exec";
-
 // Google Apps Script web app URL for bulletin board
 const BULLETIN_URL = "https://script.google.com/macros/s/AKfycbzJcg5CIkdhnlx8FDOrVjOGfRUHquloLHgbd33kYR6ixLjmqzOCNdMmKgRGaOh4yjVqDQ/exec";
 
@@ -11,19 +8,15 @@ const BULLETIN_URL = "https://script.google.com/macros/s/AKfycbzJcg5CIkdhnlx8FDO
 const SIGNIN_KEY = "gfd_signin";
 
 let bulletinPosts = [];
-let calendarEvents = [];
 
 // Init
 document.addEventListener("DOMContentLoaded", () => {
-  loadCalendarEvents();
   loadBulletin();
-  renderEvents();
   renderTrainingLinks();
   renderSignins();
 
-  // Auto-refresh bulletin every 2 minutes, calendar every 5 minutes
+  // Auto-refresh bulletin every 2 minutes
   setInterval(loadBulletin, 120000);
-  setInterval(loadCalendarEvents, 300000);
 
   const today = new Date().toISOString().split("T")[0];
   const dateInput = document.getElementById("signin-date");
@@ -35,73 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const signinForm = document.getElementById("signin-form");
   if (signinForm) signinForm.addEventListener("submit", addSignin);
 });
-
-async function loadCalendarEvents() {
-  try {
-    const res = await fetch(CALENDAR_URL);
-    const data = await res.json();
-    if (Array.isArray(data)) {
-      const now = new Date();
-      calendarEvents = data
-        .map(ev => ({
-          title: ev.title,
-          date: new Date(ev.start),
-          location: ev.location || ""
-        }))
-        .filter(ev => ev.date && ev.date >= now)
-        .sort((a, b) => a.date - b.date);
-    } else {
-      calendarEvents = [];
-    }
-  } catch (err) {
-    console.error("Failed to load calendar", err);
-    calendarEvents = [];
-  }
-  renderFeaturedEvents();
-  renderEvents();
-}
-
-function renderFeaturedEvents() {
-  const container = document.getElementById("featured-events");
-  if (!container) return;
-  const upcoming = calendarEvents.slice(0, 3);
-  if (!upcoming.length) {
-    container.innerHTML = '<div class="empty">No upcoming events.</div>';
-    return;
-  }
-  container.innerHTML = upcoming.map(ev => `
-    <div class="event-item" style="margin-bottom:0.5rem;">
-      <strong>${escapeHtml(ev.title)}</strong>
-      <div class="event-date">${formatEventDate(ev.date)}</div>
-    </div>
-  `).join("");
-}
-
-function renderEvents() {
-  const container = document.getElementById("events-list");
-  if (!container) return;
-  if (!calendarEvents.length) {
-    container.innerHTML = '<div class="empty">No upcoming events.</div>';
-    return;
-  }
-  container.innerHTML = calendarEvents.map(ev => `
-    <div class="event-item">
-      <strong>${escapeHtml(ev.title)}</strong>
-      <div class="event-date">${formatEventDate(ev.date)}${ev.location ? " • " + escapeHtml(ev.location) : ""}</div>
-    </div>
-  `).join("");
-}
-
-function formatEventDate(d) {
-  if (!d) return "";
-  return d.toLocaleString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    hour: d.getHours() || d.getMinutes() ? "numeric" : undefined,
-    minute: d.getHours() || d.getMinutes() ? "2-digit" : undefined
-  });
-}
 
 async function loadBulletin() {
   try {
