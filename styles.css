@@ -189,6 +189,7 @@ h2 {
   flex-direction: column;
   gap: 0.6rem;
   position: relative;
+  overflow: hidden;
 }
 
 .post-form::before, .signin-form::before {
@@ -210,7 +211,7 @@ h2 {
 
 .form-row label, .signin-form > label {
   flex: 1;
-  min-width: 160px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
@@ -231,6 +232,13 @@ input[type="text"], input[type="date"], textarea {
   font-family: inherit;
   transition: border-color 0.15s, box-shadow 0.15s;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 input:focus, textarea:focus {
