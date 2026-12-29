@@ -1,6 +1,8 @@
 // Events and training links — add your real ones here
-const sampleEvents = [];
 const sampleTrainingLinks = [];
+
+// Google Calendar public iCal feed
+const CALENDAR_ICAL = "https://calendar.google.com/calendar/ical/gillespiefiredept%40gmail.com/public/basic.ics";
 
 // Google Apps Script web app URL for bulletin board
 const BULLETIN_URL = "https://script.google.com/macros/s/AKfycbzJcg5CIkdhnlx8FDOrVjOGfRUHquloLHgbd33kYR6ixLjmqzOCNdMmKgRGaOh4yjVqDQ/exec";
@@ -9,17 +11,19 @@ const BULLETIN_URL = "https://script.google.com/macros/s/AKfycbzJcg5CIkdhnlx8FDO
 const SIGNIN_KEY = "gfd_signin";
 
 let bulletinPosts = [];
+let calendarEvents = [];
 
 // Init
 document.addEventListener("DOMContentLoaded", () => {
-  renderFeaturedEvents();
+  loadCalendarEvents();
   loadBulletin();
   renderEvents();
   renderTrainingLinks();
   renderSignins();
 
-  // Auto-refresh bulletin every 2 minutes
+  // Auto-refresh bulletin every 2 minutes, calendar every 5 minutes
   setInterval(loadBulletin, 120000);
+  setInterval(loadCalendarEvents, 300000);
 
   const today = new Date().toISOString().split("T")[0];
   const dateInput = document.getElementById("signin-date");
@@ -32,6 +36,114 @@ document.addEventListener("DOMContentLoaded", () => {
   if (signinForm) signinForm.addEventListener("submit", addSignin);
 });
 
+async function loadCalendarEvents() {
+  try {
+    const res = await fetch(CALENDAR_ICAL);
+    const text = await res.text();
+    calendarEvents = parseICal(text);
+  } catch (err) {
+    console.error("Failed to load calendar", err);
+    calendarEvents = [];
+  }
+  renderFeaturedEvents();
+  renderEvents();
+}
+
+function parseICal(icsText) {
+  const events = [];
+  const lines = icsText.split(/\r?\n/);
+  let current = null;
+  for (let line of lines) {
+    if (line.startsWith("BEGIN:VEVENT")) {
+      current = {};
+    } else if (line.startsWith("END:VEVENT")) {
+      if (current && current.summary && current.dtstart) {
+        events.push(current);
+      }
+      current = null;
+    } else if (current) {
+      if (line.startsWith("SUMMARY:")) {
+        current.summary = line.substring(8).trim();
+      } else if (line.startsWith("DTSTART")) {
+        const match = line.match(/DTSTART[^:]*:(.+)/);
+        if (match) current.dtstart = match[1].trim();
+      } else if (line.startsWith("LOCATION:")) {
+        current.location = line.substring(9).trim();
+      }
+    }
+  }
+  // Filter to upcoming and sort
+  const now = new Date();
+  return events
+    .map(ev => {
+      const start = parseICalDate(ev.dtstart);
+      return { title: ev.summary, date: start, location: ev.location || "", raw: ev.dtstart };
+    })
+    .filter(ev => ev.date && ev.date >= now)
+    .sort((a, b) => a.date - b.date);
+}
+
+function parseICalDate(str) {
+  if (!str) return null;
+  // Handle YYYYMMDD or YYYYMMDDTHHMMSS
+  const cleaned = str.replace(/Z$/, "");
+  if (cleaned.length === 8) {
+    return new Date(cleaned.slice(0,4), cleaned.slice(4,6)-1, cleaned.slice(6,8));
+  }
+  if (cleaned.length >= 15) {
+    return new Date(
+      cleaned.slice(0,4),
+      cleaned.slice(4,6)-1,
+      cleaned.slice(6,8),
+      cleaned.slice(9,11) || 0,
+      cleaned.slice(11,13) || 0
+    );
+  }
+  return null;
+}
+
+function renderFeaturedEvents() {
+  const container = document.getElementById("featured-events");
+  if (!container) return;
+  const upcoming = calendarEvents.slice(0, 3);
+  if (!upcoming.length) {
+    container.innerHTML = '<div class="empty">No upcoming events.</div>';
+    return;
+  }
+  container.innerHTML = upcoming.map(ev => `
+    <div class="event-item" style="margin-bottom:0.5rem;">
+      <strong>${escapeHtml(ev.title)}</strong>
+      <div class="event-date">${formatEventDate(ev.date)}</div>
+    </div>
+  `).join("");
+}
+
+function renderEvents() {
+  const container = document.getElementById("events-list");
+  if (!container) return;
+  if (!calendarEvents.length) {
+    container.innerHTML = '<div class="empty">No upcoming events.</div>';
+    return;
+  }
+  container.innerHTML = calendarEvents.map(ev => `
+    <div class="event-item">
+      <strong>${escapeHtml(ev.title)}</strong>
+      <div class="event-date">${formatEventDate(ev.date)}${ev.location ? " • " + escapeHtml(ev.location) : ""}</div>
+    </div>
+  `).join("");
+}
+
+function formatEventDate(d) {
+  if (!d) return "";
+  return d.toLocaleString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: d.getHours() || d.getMinutes() ? "numeric" : undefined,
+    minute: d.getHours() || d.getMinutes() ? "2-digit" : undefined
+  });
+}
+
 async function loadBulletin() {
   try {
     const res = await fetch(BULLETIN_URL);
@@ -42,22 +154,6 @@ async function loadBulletin() {
   }
   renderLatestBulletin();
   renderBulletin();
-}
-
-function renderFeaturedEvents() {
-  const container = document.getElementById("featured-events");
-  if (!container) return;
-  const upcoming = sampleEvents.slice(0, 3);
-  if (!upcoming.length) {
-    container.innerHTML = '<div class="empty">No upcoming events.</div>';
-    return;
-  }
-  container.innerHTML = upcoming.map(ev => `
-    <div class="event-item" style="margin-bottom:0.5rem;">
-      <strong>${ev.title}</strong>
-      <div class="event-date">${formatDate(ev.date)} • ${ev.time}</div>
-    </div>
-  `).join("");
 }
 
 function renderLatestBulletin() {
@@ -74,21 +170,6 @@ function renderLatestBulletin() {
       <div class="post-meta">${escapeHtml(latest.author)} • ${formatDateTime(latest.timestamp)}</div>
     </div>
   `;
-}
-
-function renderEvents() {
-  const container = document.getElementById("events-list");
-  if (!container) return;
-  if (!sampleEvents.length) {
-    container.innerHTML = '<div class="empty">No upcoming events.</div>';
-    return;
-  }
-  container.innerHTML = sampleEvents.map(ev => `
-    <div class="event-item">
-      <strong>${ev.title}</strong>
-      <div class="event-date">${formatDate(ev.date)} • ${ev.time} • ${ev.location}</div>
-    </div>
-  `).join("");
 }
 
 function renderTrainingLinks() {
@@ -150,7 +231,6 @@ async function addBulletinPost(e) {
       body: JSON.stringify({ author, message: text })
     });
     document.getElementById("post-text").value = "";
-    // Reload after a short delay so the sheet has time to update
     setTimeout(loadBulletin, 800);
   } catch (err) {
     console.error("Failed to post", err);
