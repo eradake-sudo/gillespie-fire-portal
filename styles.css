@@ -5,6 +5,7 @@
   --red: #ff2d55;
   --red-glow: rgba(255,45,85,0.4);
   --yellow: #ffd60a;
+  --yellow-glow: rgba(255,214,10,0.45);
   --text: #ffffff;
   --muted: #7a7a7a;
 }
@@ -256,7 +257,7 @@ main {
   align-items: center;
   gap: 0.15rem;
   text-decoration: none;
-  color: #666;
+  color: var(--yellow);
   font-size: 0.58rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -266,7 +267,7 @@ main {
 }
 
 .nav-item.active {
-  color: var(--red);
+  color: #fff;
 }
 
 .nav-svg {
@@ -283,8 +284,8 @@ main {
   margin-bottom: 8px;
   background: #0a0a0a;
   border-radius: 50%;
-  border: 2px solid var(--red);
-  box-shadow: 0 0 16px var(--red-glow), 0 4px 12px rgba(0,0,0,0.5);
+  border: 2px solid var(--yellow);
+  box-shadow: 0 0 16px var(--yellow-glow), 0 4px 12px rgba(0,0,0,0.5);
   text-decoration: none;
   flex-shrink: 0;
 }
