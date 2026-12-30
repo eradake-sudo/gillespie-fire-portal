@@ -154,14 +154,41 @@ main {
 
 .bulletin { min-height: 130px; }
 
+#latest-bulletin {
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #444 #111;
+}
+#latest-bulletin::-webkit-scrollbar {
+  width: 6px;
+}
+#latest-bulletin::-webkit-scrollbar-track {
+  background: #111;
+  border-radius: 3px;
+}
+#latest-bulletin::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 3px;
+}
 #latest-bulletin .post-item,
 #latest-bulletin .empty {
   background: transparent;
   border: none;
-  padding: 0;
+  padding: 0.45rem 0;
   box-shadow: none;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid #222;
+}
+#latest-bulletin .post-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
 }
 #latest-bulletin .post-item::before { display: none; }
+#latest-bulletin .latest-post {
+  background: transparent;
+}
 
 .apps {
   display: grid;

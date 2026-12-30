@@ -48,13 +48,14 @@ function renderLatestBulletin() {
     container.innerHTML = '<div class="empty">No announcements yet.</div>';
     return;
   }
-  const latest = bulletinPosts[bulletinPosts.length - 1];
-  container.innerHTML = `
-    <div class="post-item" style="border:none; padding:0; background:transparent;">
-      <div>${escapeHtml(latest.message)}</div>
-      <div class="post-meta">${escapeHtml(latest.author)} • ${formatDateTime(latest.timestamp)}</div>
+  // Newest first
+  const posts = bulletinPosts.slice().reverse();
+  container.innerHTML = posts.map(p => `
+    <div class="post-item latest-post">
+      <div>${escapeHtml(p.message)}</div>
+      <div class="post-meta">${escapeHtml(p.author)} • ${formatDateTime(p.timestamp)}</div>
     </div>
-  `;
+  `).join("");
 }
 
 function renderTrainingLinks() {
