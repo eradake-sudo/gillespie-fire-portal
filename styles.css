@@ -17,6 +17,7 @@ body {
   background-image: radial-gradient(ellipse 50% 25% at 50% 0%, rgba(255,45,85,0.15), transparent 55%);
   color: var(--text);
   min-height: 100vh;
+  padding-bottom: 90px;
 }
 
 header {
@@ -223,15 +224,71 @@ main {
   text-shadow: 0 0 8px rgba(255,214,10,0.3);
 }
 
-footer {
-  text-align: center;
-  padding: 1.3rem;
-  color: #444;
-  font-size: 0.65rem;
-}
-
 .empty { color: var(--muted); font-style: italic; font-size: 0.8rem; }
 .post-meta { font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; }
+
+/* Bottom nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 72px;
+  background: #0c0c0c;
+  border-top: 1px solid #222;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  padding: 0 0.4rem 0.4rem;
+  z-index: 100;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  text-decoration: none;
+  color: #666;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.3rem;
+  flex: 1;
+}
+
+.nav-item.active {
+  color: var(--red);
+}
+
+.nav-ico {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.nav-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  background: #0a0a0a;
+  border-radius: 50%;
+  border: 2px solid var(--red);
+  box-shadow: 0 0 16px var(--red-glow), 0 4px 12px rgba(0,0,0,0.5);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nav-center img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 50%;
+}
 
 .post-form, .signin-form {
   background: var(--card);
