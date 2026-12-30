@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <header>
@@ -23,44 +23,50 @@
   <main>
     <section class="top-grid">
       <div class="panel upcoming">
-        <div class="panel-label"><span class="ico">📅</span> Upcoming</div>
+        <div class="panel-label">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#ff2d55" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Upcoming
+        </div>
         <div class="cal-frame">
           <iframe src="https://calendar.google.com/calendar/embed?src=gillespiefiredept%40gmail.com&ctz=America%2FChicago&mode=AGENDA&showTitle=0&showNav=0&showDate=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0" frameborder="0" scrolling="no"></iframe>
         </div>
       </div>
       <div class="panel bulletin">
-        <div class="panel-label"><span class="ico">📢</span> Bulletins</div>
+        <div class="panel-label">
+          <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#ff2d55" stroke-width="2"><path d="M4 11v2a4 4 0 0 0 4 4h.5M20 11v2a4 4 0 0 1-4 4h-.5M12 19v3M8 22h8"/><path d="M6 11V7a6 6 0 0 1 12 0v4l2 3H4l2-3z"/></svg>
+          Bulletins
+        </div>
         <div id="latest-bulletin"></div>
       </div>
     </section>
 
     <section class="apps">
       <a href="https://eradake-sudo.github.io/fire-check-app/" class="tile" target="_blank" rel="noopener">
-        <div class="tile-ico">🛡️</div>
+        <svg class="tile-svg" viewBox="0 0 24 24" fill="none" stroke="#ff2d55" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
         <div class="tile-title">Apparatus Checks</div>
         <div class="tile-desc">Monthly checklists</div>
         <div class="tile-open">Open →</div>
       </a>
       <a href="calendar.html" class="tile">
-        <div class="tile-ico">📅</div>
+        <svg class="tile-svg" viewBox="0 0 24 24" fill="none" stroke="#ff2d55" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <div class="tile-title">Calendar</div>
         <div class="tile-desc">Full department calendar</div>
         <div class="tile-open">Open →</div>
       </a>
       <a href="signin.html" class="tile">
-        <div class="tile-ico">📝</div>
+        <svg class="tile-svg" viewBox="0 0 24 24" fill="none" stroke="#ff2d55" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
         <div class="tile-title">Training Sign-In</div>
         <div class="tile-desc">In-person attendance</div>
         <div class="tile-open">Open →</div>
       </a>
       <a href="https://app.targetsolutions.com/auth/index.cfm?action=login.showloginone&customerid=0&customerpath=login&msg=" class="tile" target="_blank" rel="noopener">
-        <div class="tile-ico">🎓</div>
+        <svg class="tile-svg" viewBox="0 0 24 24" fill="none" stroke="#ff2d55" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>
         <div class="tile-title">Vector Solutions</div>
         <div class="tile-desc">Online training portal</div>
         <div class="tile-open">Open →</div>
       </a>
       <a href="bulletin.html" class="tile">
-        <div class="tile-ico">📌</div>
+        <svg class="tile-svg" viewBox="0 0 24 24" fill="none" stroke="#ff2d55" stroke-width="2"><path d="M12 17v5M8 22h8"/><path d="M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>
         <div class="tile-title">Bulletin Board</div>
         <div class="tile-desc">Post and view notices</div>
         <div class="tile-open">Open →</div>
@@ -70,22 +76,22 @@
 
   <nav class="bottom-nav">
     <a href="https://eradake-sudo.github.io/fire-check-app/" class="nav-item" target="_blank" rel="noopener">
-      <span class="nav-ico">🛡️</span>
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       <span>Checks</span>
     </a>
     <a href="calendar.html" class="nav-item">
-      <span class="nav-ico">📅</span>
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       <span>Calendar</span>
     </a>
     <a href="index.html" class="nav-center">
       <img src="IMG_3552.jpeg" alt="Home">
     </a>
     <a href="bulletin.html" class="nav-item">
-      <span class="nav-ico">📌</span>
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M8 22h8"/><path d="M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>
       <span>Bulletins</span>
     </a>
     <a href="signin.html" class="nav-item">
-      <span class="nav-ico">✍️</span>
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
       <span>Sign-In</span>
     </a>
   </nav>
