@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <header>
@@ -43,6 +43,16 @@
           Bulletins
         </div>
         <div id="latest-bulletin"></div>
+      </div>
+    </section>
+
+    <section class="weather-panel">
+      <div class="panel-label">
+        <svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="#ff2d55" stroke-width="2"><path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2M4.93 19.07l1.41-1.41M12 20v2M19.07 19.07l-1.41-1.41M20 12h2M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+        Weather
+      </div>
+      <div id="weather-content">
+        <div class="weather-loading">Loading weather…</div>
       </div>
     </section>
 
@@ -127,5 +137,74 @@
   </nav>
 
   <script src="app.js"></script>
+
+<script>
+(async function loadWeather() {
+  const el = document.getElementById("weather-content");
+  if (!el) return;
+
+  const lat = 39.126;
+  const lon = -89.818;
+
+  try {
+    // Alerts
+    const alertsRes = await fetch(`https://api.weather.gov/alerts/active?point=${lat},${lon}`, {
+      headers: { "User-Agent": "GillespieFirePortal/1.0 (gillespie-fire)" }
+    });
+    const alertsData = await alertsRes.json();
+    const alerts = alertsData.features || [];
+
+    // Forecast
+    const pointsRes = await fetch(`https://api.weather.gov/points/${lat},${lon}`, {
+      headers: { "User-Agent": "GillespieFirePortal/1.0 (gillespie-fire)" }
+    });
+    const points = await pointsRes.json();
+    const forecastUrl = points.properties.forecast;
+    const forecastRes = await fetch(forecastUrl, {
+      headers: { "User-Agent": "GillespieFirePortal/1.0 (gillespie-fire)" }
+    });
+    const forecastData = await forecastRes.json();
+    const periods = forecastData.properties.periods || [];
+    const today = periods[0] || {};
+    const next = periods[1] || {};
+
+    let html = "";
+
+    // Alerts first
+    if (alerts.length) {
+      html += '<div class="weather-alerts">';
+      alerts.forEach(a => {
+        const p = a.properties;
+        const severity = (p.severity || "").toLowerCase();
+        html += `<div class="alert ${severity}">
+          <strong>${p.event}</strong>
+          <div class="alert-headline">${p.headline || ""}</div>
+        </div>`;
+      });
+      html += "</div>";
+    }
+
+    // Current period
+    html += `<div class="weather-now">
+      <div class="temp">${today.temperature ?? "—"}°${today.temperatureUnit || "F"}</div>
+      <div class="cond">${today.shortForecast || "—"}</div>
+      <div class="detail">${today.name || ""} · Wind ${today.windSpeed || "—"} ${today.windDirection || ""}</div>
+    </div>`;
+
+    // Next period
+    if (next.name) {
+      html += `<div class="weather-next">
+        <strong>${next.name}:</strong> ${next.temperature}°${next.temperatureUnit} · ${next.shortForecast}
+      </div>`;
+    }
+
+    el.innerHTML = html;
+  } catch (err) {
+    console.error(err);
+    el.innerHTML = '<div class="weather-error">Weather unavailable</div>';
+  }
+})();
+</script>
+
 </body>
 </html>
